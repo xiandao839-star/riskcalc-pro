@@ -1,57 +1,98 @@
+import type { Locale } from "@/lib/i18n";
+
 export type PartnerCategory = "forex" | "crypto" | "prop";
 
-export interface AffiliatePartner {
-  id: string;
-  category: PartnerCategory;
+export interface AffiliatePartnerCopy {
   badge: string;
   name: string;
   tagline: string;
   bonusText: string;
   ctaLabel: string;
+}
+
+export interface AffiliatePartner {
+  id: string;
+  category: PartnerCategory;
   url: string;
   enabled: boolean;
+  copy: Record<Locale, AffiliatePartnerCopy>;
 }
 
 /**
- * Cấu hình đối tác tập trung (Affiliate Config).
- * Chỉ cần điền link ref thật vào trường `url` và bật/tắt `enabled: true/false`
- * để tự động áp dụng cho toàn bộ website RiskCalc Pro.
+ * Centralized affiliate config.
+ * Replace `url` with your referral link and toggle `enabled` to update site-wide.
  */
 export const AFFILIATE_PARTNERS: AffiliatePartner[] = [
   {
     id: "forex-gold-partner",
     category: "forex",
-    badge: "Sàn Forex & Vàng",
-    name: "Exness Pro — Giao Dịch Vàng XAUUSD",
-    tagline:
-      "Spread Vàng XAUUSD siêu thấp, khớp lệnh tức thì, nạp rút tự động 24/7 không phí ẩn.",
-    bonusText: "Miễn phí qua đêm (Swap-Free) cho XAUUSD & Forex",
-    ctaLabel: "Mở tài khoản ưu đãi",
     url: "#",
     enabled: true,
+    copy: {
+      en: {
+        badge: "Forex & Gold Broker",
+        name: "Exness Pro (XAUUSD)",
+        tagline:
+          "Raw Gold spreads from 0.0 pips, fast execution, and instant 24/7 withdrawals.",
+        bonusText: "Swap-Free on XAUUSD & Major Forex pairs",
+        ctaLabel: "Open Account",
+      },
+      vi: {
+        badge: "Sàn Forex & Vàng",
+        name: "Exness Pro (Vàng XAUUSD)",
+        tagline:
+          "Spread Vàng XAUUSD thấp, khớp lệnh nhanh, nạp rút tự động 24/7.",
+        bonusText: "Miễn phí qua đêm (Swap-Free) cho XAUUSD & Forex",
+        ctaLabel: "Mở tài khoản",
+      },
+    },
   },
   {
     id: "crypto-futures-partner",
     category: "crypto",
-    badge: "Sàn Crypto Futures",
-    name: "OKX / Bybit Futures — Đòn Bẩy x125",
-    tagline:
-      "Thanh khoản phái sinh top đầu thế giới, biểu đồ chuẩn xác, hỗ trợ Isolated & Cross Margin.",
-    bonusText: "Hoàn phí giao dịch 20% + Quà chào mừng tới $30,000",
-    ctaLabel: "Nhận hoàn phí 20%",
     url: "#",
     enabled: true,
+    copy: {
+      en: {
+        badge: "Crypto Futures",
+        name: "OKX / Bybit Futures",
+        tagline:
+          "Deep perpetual liquidity, low maker/taker fees, up to x125 isolated leverage.",
+        bonusText: "20% fee rebate + up to $30,000 welcome bonus",
+        ctaLabel: "Claim 20% Rebate",
+      },
+      vi: {
+        badge: "Sàn Crypto Futures",
+        name: "OKX / Bybit Futures",
+        tagline:
+          "Thanh khoản Futures sâu, phí giao dịch thấp, hỗ trợ Isolated & Cross đến x125.",
+        bonusText: "Hoàn phí 20% + Quà chào mừng tới $30,000",
+        ctaLabel: "Nhận hoàn phí 20%",
+      },
+    },
   },
   {
     id: "prop-firm-partner",
     category: "prop",
-    badge: "Quỹ Cấp Vốn Prop Firm",
-    name: "Funding Pips / FTMO — Quỹ Tới $200,000",
-    tagline:
-      "Chia lợi nhuận lên đến 90%, rút lợi nhuận định kỳ nhanh chóng, quy tắc Drawdown minh bạch.",
-    bonusText: "Giảm 10% phí đăng ký thi quỹ + Hoàn phí vòng 1",
-    ctaLabel: "Đăng ký thi quỹ",
     url: "#",
     enabled: true,
+    copy: {
+      en: {
+        badge: "Prop Firm",
+        name: "Funding Pips / FTMO",
+        tagline:
+          "Up to $200,000 funded accounts, 80% to 90% profit split, transparent drawdown rules.",
+        bonusText: "10% off challenge fee + Phase 1 refund",
+        ctaLabel: "Start Challenge",
+      },
+      vi: {
+        badge: "Quỹ Prop Firm",
+        name: "Funding Pips / FTMO",
+        tagline:
+          "Cấp vốn đến $200,000, chia lãi 80% đến 90%, quy tắc Drawdown rõ ràng.",
+        bonusText: "Giảm 10% phí thi quỹ + Hoàn phí vòng 1",
+        ctaLabel: "Đăng ký thi quỹ",
+      },
+    },
   },
 ];

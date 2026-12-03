@@ -1,236 +1,267 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RotateCcw, ShieldAlert, ShieldCheck, ShieldHalf } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Flame,
+  RotateCcw,
+  ShieldCheck,
+  Target,
+} from "lucide-react";
 import {
   calculatePropFirm,
   formatCurrency,
   formatNumber,
 } from "@/lib/calculators";
+import type { Locale } from "@/lib/i18n";
 
 const FUND_SIZES = [5000, 10000, 25000, 50000, 100000];
-const TARGET_PRESETS = [5, 8, 10];
-const DAILY_LOSS_PRESETS = [4, 5];
-const MAX_DD_PRESETS = [8, 10, 12];
-const RISK_PRESETS = [0.5, 1, 1.5, 2];
-const RR_PRESETS = [1.5, 2, 2.5, 3];
+const RR_OPTIONS = [1, 1.5, 2, 2.5, 3];
 
-export function PropFirmCalculator() {
-  const [accountSize, setAccountSize] = useState<string>("50000");
-  const [profitTarget, setProfitTarget] = useState<string>("8");
-  const [dailyLossLimit, setDailyLossLimit] = useState<string>("5");
-  const [maxDrawdown, setMaxDrawdown] = useState<string>("10");
-  const [riskPerTrade, setRiskPerTrade] = useState<string>("1");
-  const [avgRR, setAvgRR] = useState<string>("2");
+interface PropFirmCalculatorProps {
+  locale?: Locale;
+}
+
+export function PropFirmCalculator({
+  locale = "en",
+}: PropFirmCalculatorProps = {}) {
+  const [accountSize, setAccountSize] = useState<number>(100000);
+  const [targetStr, setTargetStr] = useState<string>("8");
+  const [dailyLossStr, setDailyLossStr] = useState<string>("5");
+  const [maxDdStr, setMaxDdStr] = useState<string>("10");
+  const [riskStr, setRiskStr] = useState<string>("1");
+  const [avgRR, setAvgRR] = useState<number>(2);
+
+  const isEn = locale === "en";
+  const profitTargetPercent = parseFloat(targetStr) || 0;
+  const dailyLossLimitPercent = parseFloat(dailyLossStr) || 0;
+  const maxDrawdownPercent = parseFloat(maxDdStr) || 0;
+  const riskPerTradePercent = parseFloat(riskStr) || 0;
 
   const handleReset = () => {
-    setAccountSize("50000");
-    setProfitTarget("8");
-    setDailyLossLimit("5");
-    setMaxDrawdown("10");
-    setRiskPerTrade("1");
-    setAvgRR("2");
+    setAccountSize(100000);
+    setTargetStr("8");
+    setDailyLossStr("5");
+    setMaxDdStr("10");
+    setRiskStr("1");
+    setAvgRR(2);
   };
 
   const result = useMemo(
     () =>
       calculatePropFirm({
-        accountSize: parseFloat(accountSize) || 0,
-        profitTargetPercent: parseFloat(profitTarget) || 0,
-        dailyLossLimitPercent: parseFloat(dailyLossLimit) || 0,
-        maxDrawdownPercent: parseFloat(maxDrawdown) || 0,
-        riskPerTradePercent: parseFloat(riskPerTrade) || 0,
-        avgRR: parseFloat(avgRR) || 0,
+        accountSize,
+        profitTargetPercent,
+        dailyLossLimitPercent,
+        maxDrawdownPercent,
+        riskPerTradePercent,
+        avgRR,
       }),
-    [accountSize, profitTarget, dailyLossLimit, maxDrawdown, riskPerTrade, avgRR]
+    [
+      accountSize,
+      profitTargetPercent,
+      dailyLossLimitPercent,
+      maxDrawdownPercent,
+      riskPerTradePercent,
+      avgRR,
+    ]
   );
 
-  const safetyStyles = {
-    safe: {
-      bg: "bg-[#10B981]/10 border-[#10B981]/35",
-      text: "text-[#10B981]",
-      Icon: ShieldCheck,
-    },
-    moderate: {
-      bg: "bg-[#F59E0B]/10 border-[#F59E0B]/35",
-      text: "text-[#F59E0B]",
-      Icon: ShieldHalf,
-    },
-    danger: {
-      bg: "bg-[#EF4444]/10 border-[#EF4444]/35",
-      text: "text-[#EF4444]",
-      Icon: ShieldAlert,
-    },
-  }[result.safetyLevel];
+  const safetyLabel = isEn
+    ? result.safetyLevel === "safe"
+      ? "Safe Risk Profile"
+      : result.safetyLevel === "moderate"
+      ? "Balanced Risk"
+      : "High Breach Risk"
+    : result.safetyLevel === "safe"
+    ? "An toàn cao"
+    : result.safetyLevel === "moderate"
+    ? "Cân bằng"
+    : "Nguy cơ cháy cao";
 
-  const SafetyIcon = safetyStyles.Icon;
+  const safetyNote = isEn
+    ? result.safetyLevel === "safe"
+      ? "Solid cushion against natural losing streaks and daily drawdown rules."
+      : result.safetyLevel === "moderate"
+      ? "Manageable if you cap yourself at 2 losses per day."
+      : "Just 1 to 2 straight losses can breach daily drawdown. Drop risk to 0.5% - 1%."
+    : result.safetyLevel === "safe"
+    ? "Biên độ chịu lỗ rộng, đủ an toàn để vượt qua chuỗi thua tự nhiên."
+    : result.safetyLevel === "moderate"
+    ? "Ổn nếu giữ kỷ luật dừng giao dịch sau tối đa 2 lệnh thua/ngày."
+    : "Chỉ 1 đến 2 lệnh thua liên tiếp là chạm lỗ ngày. Nên hạ rủi ro xuống 0.5% - 1%.";
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Input Panel */}
-      <div className="lg:col-span-5 bg-[#131822] border border-[#232B3B] rounded-2xl p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex items-center justify-between">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      {/* Left: Inputs */}
+      <div className="lg:col-span-5 bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+        <div className="flex items-center justify-between border-b border-[#232B3B] pb-3">
           <div>
-            <h2 className="text-base font-semibold text-[#F8FAFC]">
-              Thông số bài thi Prop Firm
+            <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+              {isEn ? "Challenge Rules" : "Thông số bài thi quỹ"}
             </h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Phù hợp FTMO, The5ers, Funding Pips, Alpha Capital...
+            <p className="text-[11px] text-[#94A3B8]">
+              FTMO · The5ers · Funding Pips · FundedNext
             </p>
           </div>
           <button
             type="button"
+            id="prop-reset-btn"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#F8FAFC] px-2.5 py-1.5 rounded-lg border border-[#232B3B] hover:border-[#334155] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#232B3B] hover:bg-[#171E2B] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Đặt lại
+            {isEn ? "Reset" : "Đặt lại"}
           </button>
         </div>
 
         {/* Account Size */}
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="prop-account-size"
-            className="text-sm font-medium text-[#E2E8F0] block"
+            className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]"
           >
-            Quy mô quỹ ($)
+            {isEn ? "Account Size" : "Quy mô quỹ"}
           </label>
           <div className="grid grid-cols-5 gap-1.5">
             {FUND_SIZES.map((size) => (
               <button
                 key={size}
                 type="button"
-                onClick={() => setAccountSize(String(size))}
-                className={`py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer border ${
-                  Number(accountSize) === size
-                    ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/50"
-                    : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B] hover:text-[#F8FAFC]"
+                onClick={() => setAccountSize(size)}
+                className={`py-2 rounded-lg text-xs font-mono font-semibold border transition-colors cursor-pointer ${
+                  accountSize === size
+                    ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981]"
+                    : "bg-[#0B0E14] border-[#232B3B] text-[#94A3B8] hover:text-[#F8FAFC]"
                 }`}
               >
                 ${size / 1000}k
               </button>
             ))}
           </div>
-          <div className="relative">
+          <div className="relative mt-0.5">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-sm">
               $
             </span>
             <input
               id="prop-account-size"
               type="number"
-              inputMode="decimal"
-              min="0"
-              step="any"
+              inputMode="numeric"
+              min="1000"
+              step="1000"
               value={accountSize}
-              onChange={(e) => setAccountSize(e.target.value)}
-              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-xl pl-8 pr-4 py-2.5 text-sm font-mono tabular-nums text-[#F8FAFC] transition-colors"
+              onChange={(e) => setAccountSize(Number(e.target.value) || 0)}
+              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-lg pl-8 pr-4 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
           </div>
         </div>
 
-        {/* Target / Daily Loss / Max Drawdown */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="space-y-1.5">
+        {/* Target / Daily DD / Max DD */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="prop-target"
-              className="text-xs font-medium text-[#10B981] block"
+              className="text-xs font-medium text-[#10B981]"
             >
-              Mục tiêu (%)
+              {isEn ? "Target (%)" : "Mục tiêu (%)"}
             </label>
             <input
               id="prop-target"
               type="number"
               inputMode="decimal"
-              min="0.5"
+              min="1"
+              max="50"
               step="0.5"
-              value={profitTarget}
-              onChange={(e) => setProfitTarget(e.target.value)}
-              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-xl px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
+              value={targetStr}
+              onChange={(e) => setTargetStr(e.target.value)}
+              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-lg px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
             <div className="flex gap-1">
-              {TARGET_PRESETS.map((val) => (
+              {[8, 10].map((v) => (
                 <button
-                  key={val}
+                  key={v}
                   type="button"
-                  onClick={() => setProfitTarget(String(val))}
-                  className={`flex-1 py-0.5 rounded text-[11px] font-mono cursor-pointer border ${
-                    Number(profitTarget) === val
-                      ? "bg-[#171E2B] text-[#F8FAFC] border-[#334155]"
-                      : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B]"
+                  onClick={() => setTargetStr(String(v))}
+                  className={`flex-1 text-[11px] font-mono py-0.5 rounded border cursor-pointer ${
+                    profitTargetPercent === v
+                      ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981]"
+                      : "bg-[#0B0E14] border-[#232B3B] text-[#64748B]"
                   }`}
                 >
-                  {val}%
+                  {v}%
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="prop-daily-loss"
-              className="text-xs font-medium text-[#EF4444] block"
+              className="text-xs font-medium text-[#EF4444]"
             >
-              Lỗ ngày (%)
+              {isEn ? "Daily DD (%)" : "Lỗ ngày (%)"}
             </label>
             <input
               id="prop-daily-loss"
               type="number"
               inputMode="decimal"
-              min="0.5"
+              min="1"
+              max="20"
               step="0.5"
-              value={dailyLossLimit}
-              onChange={(e) => setDailyLossLimit(e.target.value)}
-              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#EF4444] focus:outline-none rounded-xl px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
+              value={dailyLossStr}
+              onChange={(e) => setDailyLossStr(e.target.value)}
+              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#EF4444] focus:outline-none rounded-lg px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
             <div className="flex gap-1">
-              {DAILY_LOSS_PRESETS.map((val) => (
+              {[4, 5].map((v) => (
                 <button
-                  key={val}
+                  key={v}
                   type="button"
-                  onClick={() => setDailyLossLimit(String(val))}
-                  className={`flex-1 py-0.5 rounded text-[11px] font-mono cursor-pointer border ${
-                    Number(dailyLossLimit) === val
-                      ? "bg-[#171E2B] text-[#F8FAFC] border-[#334155]"
-                      : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B]"
+                  onClick={() => setDailyLossStr(String(v))}
+                  className={`flex-1 text-[11px] font-mono py-0.5 rounded border cursor-pointer ${
+                    dailyLossLimitPercent === v
+                      ? "bg-[#EF4444]/15 border-[#EF4444] text-[#EF4444]"
+                      : "bg-[#0B0E14] border-[#232B3B] text-[#64748B]"
                   }`}
                 >
-                  {val}%
+                  {v}%
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="prop-max-dd"
-              className="text-xs font-medium text-[#EF4444] block"
+              className="text-xs font-medium text-[#EF4444]"
             >
-              Lỗ tổng (%)
+              {isEn ? "Max DD (%)" : "Lỗ tổng (%)"}
             </label>
             <input
               id="prop-max-dd"
               type="number"
               inputMode="decimal"
               min="1"
+              max="30"
               step="0.5"
-              value={maxDrawdown}
-              onChange={(e) => setMaxDrawdown(e.target.value)}
-              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#EF4444] focus:outline-none rounded-xl px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
+              value={maxDdStr}
+              onChange={(e) => setMaxDdStr(e.target.value)}
+              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#EF4444] focus:outline-none rounded-lg px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
             <div className="flex gap-1">
-              {MAX_DD_PRESETS.map((val) => (
+              {[8, 10].map((v) => (
                 <button
-                  key={val}
+                  key={v}
                   type="button"
-                  onClick={() => setMaxDrawdown(String(val))}
-                  className={`flex-1 py-0.5 rounded text-[11px] font-mono cursor-pointer border ${
-                    Number(maxDrawdown) === val
-                      ? "bg-[#171E2B] text-[#F8FAFC] border-[#334155]"
-                      : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B]"
+                  onClick={() => setMaxDdStr(String(v))}
+                  className={`flex-1 text-[11px] font-mono py-0.5 rounded border cursor-pointer ${
+                    maxDrawdownPercent === v
+                      ? "bg-[#EF4444]/15 border-[#EF4444] text-[#EF4444]"
+                      : "bg-[#0B0E14] border-[#232B3B] text-[#64748B]"
                   }`}
                 >
-                  {val}%
+                  {v}%
                 </button>
               ))}
             </div>
@@ -238,16 +269,17 @@ export function PropFirmCalculator() {
         </div>
 
         {/* Risk per trade */}
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <label
               htmlFor="prop-risk"
-              className="text-sm font-medium text-[#E2E8F0]"
+              className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]"
             >
-              % Rủi ro mỗi lệnh
+              {isEn ? "Risk per Trade (%)" : "% Rủi ro mỗi lệnh"}
             </label>
-            <span className="text-xs font-mono text-[#F8FAFC]">
-              {formatCurrency(result.riskPerTradeUsd)} / lệnh
+            <span className="text-xs font-mono tabular-nums text-[#F8FAFC]">
+              {formatCurrency(result.riskPerTradeUsd)} /{" "}
+              {isEn ? "trade" : "lệnh"}
             </span>
           </div>
           <div className="relative">
@@ -257,212 +289,199 @@ export function PropFirmCalculator() {
               inputMode="decimal"
               min="0.1"
               max="10"
-              step="0.1"
-              value={riskPerTrade}
-              onChange={(e) => setRiskPerTrade(e.target.value)}
-              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-xl pl-3.5 pr-9 py-2.5 text-sm font-mono tabular-nums text-[#F8FAFC]"
+              step="0.25"
+              value={riskStr}
+              onChange={(e) => setRiskStr(e.target.value)}
+              className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-lg pl-3.5 pr-9 py-2.5 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
             <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-sm">
               %
             </span>
           </div>
-          <input
-            aria-label="Thanh trượt rủi ro mỗi lệnh thi quỹ"
-            type="range"
-            min="0.25"
-            max="3"
-            step="0.25"
-            value={Math.min(3, Math.max(0.25, parseFloat(riskPerTrade) || 0.25))}
-            onChange={(e) => setRiskPerTrade(e.target.value)}
-            className="w-full risk-slider"
-          />
-          <div className="grid grid-cols-4 gap-1.5">
-            {RISK_PRESETS.map((val) => (
+          <div className="grid grid-cols-5 gap-1.5">
+            {[0.25, 0.5, 1, 1.5, 2].map((r) => (
               <button
-                key={val}
+                key={r}
                 type="button"
-                onClick={() => setRiskPerTrade(String(val))}
-                className={`py-1 rounded-md text-xs font-mono cursor-pointer border transition-colors ${
-                  Number(riskPerTrade) === val
-                    ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40"
-                    : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B] hover:text-[#F8FAFC]"
+                onClick={() => setRiskStr(String(r))}
+                className={`text-xs font-mono py-1.5 rounded-md border transition-colors cursor-pointer ${
+                  riskPerTradePercent === r
+                    ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981] font-semibold"
+                    : "bg-[#0B0E14] border-[#232B3B] text-[#94A3B8] hover:text-[#F8FAFC]"
                 }`}
               >
-                {val}%
+                {r}%
               </button>
             ))}
           </div>
         </div>
 
         {/* Average R:R */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="prop-rr"
-              className="text-sm font-medium text-[#E2E8F0]"
-            >
-              Tỷ lệ R:R kỳ vọng (1 : X)
-            </label>
-            <span className="text-xs font-mono text-[#10B981]">
-              +{formatCurrency(result.profitPerWinUsd)} / lệnh thắng
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            {RR_PRESETS.map((val) => (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
+            {isEn ? "Average R:R per Win" : "Tỷ lệ R:R kỳ vọng"}
+          </span>
+          <div className="grid grid-cols-5 gap-1.5">
+            {RR_OPTIONS.map((rr) => (
               <button
-                key={val}
+                key={rr}
                 type="button"
-                onClick={() => setAvgRR(String(val))}
-                className={`py-1.5 rounded-lg text-xs font-mono cursor-pointer border transition-colors ${
-                  Number(avgRR) === val
-                    ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/40"
-                    : "bg-[#0B0E14] text-[#94A3B8] border-[#232B3B] hover:text-[#F8FAFC]"
+                onClick={() => setAvgRR(rr)}
+                className={`text-xs font-mono py-1.5 rounded-md border transition-colors cursor-pointer ${
+                  avgRR === rr
+                    ? "bg-[#10B981]/15 border-[#10B981] text-[#10B981] font-semibold"
+                    : "bg-[#0B0E14] border-[#232B3B] text-[#94A3B8] hover:text-[#F8FAFC]"
                 }`}
               >
-                1:{val}
+                1:{rr}
               </button>
             ))}
           </div>
-          <input
-            id="prop-rr"
-            type="number"
-            inputMode="decimal"
-            min="0.5"
-            step="0.5"
-            value={avgRR}
-            onChange={(e) => setAvgRR(e.target.value)}
-            className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-xl px-3.5 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
-          />
         </div>
       </div>
 
-      {/* Results Panel */}
+      {/* Right: Results */}
       <div className="lg:col-span-7 flex flex-col gap-5">
-        {/* Safety Assessment Banner */}
-        <div
-          className={`rounded-2xl border p-4 sm:p-5 flex items-start gap-3.5 ${safetyStyles.bg}`}
-        >
-          <SafetyIcon className={`w-5 h-5 shrink-0 mt-0.5 ${safetyStyles.text}`} />
-          <div>
-            <p className={`text-sm font-semibold ${safetyStyles.text}`}>
-              Đánh giá kế hoạch: {result.safetyLabel}
-            </p>
-            <p className="text-xs sm:text-sm text-[#CBD5E1] mt-1 leading-relaxed">
-              {result.safetyNote}
-            </p>
-          </div>
-        </div>
-
-        {/* Core 3 KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-[#131822] border border-[#232B3B] rounded-2xl p-5">
-            <p className="text-xs font-medium text-[#94A3B8]">
-              Thua liên tiếp chạm lỗ ngày
-            </p>
-            <p
-              id="result-prop-daily-losses"
-              className="text-3xl font-bold font-mono tabular-nums text-[#EF4444] mt-2"
-            >
-              {result.maxConsecutiveLossesDaily}{" "}
-              <span className="text-sm font-normal text-[#94A3B8]">lệnh</span>
-            </p>
-            <p className="text-xs text-[#64748B] font-mono mt-1.5">
-              Giới hạn: -{formatCurrency(result.dailyLossLimitUsd, 0)}
-            </p>
-          </div>
-
-          <div className="bg-[#131822] border border-[#232B3B] rounded-2xl p-5">
-            <p className="text-xs font-medium text-[#94A3B8]">
-              Thua liên tiếp cháy quỹ
-            </p>
-            <p
-              id="result-prop-total-losses"
-              className="text-3xl font-bold font-mono tabular-nums text-[#EF4444] mt-2"
-            >
-              {result.maxConsecutiveLossesTotal}{" "}
-              <span className="text-sm font-normal text-[#94A3B8]">lệnh</span>
-            </p>
-            <p className="text-xs text-[#64748B] font-mono mt-1.5">
-              Giới hạn: -{formatCurrency(result.maxDrawdownUsd, 0)}
-            </p>
-          </div>
-
-          <div className="bg-[#131822] border border-[#232B3B] rounded-2xl p-5">
-            <p className="text-xs font-medium text-[#94A3B8]">
-              Lệnh thắng để qua vòng
-            </p>
-            <p
-              id="result-prop-wins-needed"
-              className="text-3xl font-bold font-mono tabular-nums text-[#10B981] mt-2"
-            >
-              {result.winsNeededToPass}{" "}
-              <span className="text-sm font-normal text-[#94A3B8]">lệnh</span>
-            </p>
-            <p className="text-xs text-[#64748B] font-mono mt-1.5">
-              Mục tiêu: +{formatCurrency(result.profitTargetUsd, 0)}
-            </p>
-          </div>
-        </div>
-
-        {/* R:R Pass Breakdown Table */}
-        <div className="bg-[#131822] border border-[#232B3B] rounded-2xl p-5 sm:p-6 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 className="text-sm font-semibold text-[#F8FAFC]">
-                Lộ trình vượt qua vòng thi theo từng mức R:R
-              </h3>
-              <p className="text-xs text-[#94A3B8] mt-0.5">
-                Với rủi ro cố định{" "}
-                <span className="font-mono text-[#F8FAFC]">
-                  {formatNumber(parseFloat(riskPerTrade) || 0, 2)}% (
-                  {formatCurrency(result.riskPerTradeUsd)})
-                </span>{" "}
-                mỗi lệnh
+        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pb-4 border-b border-[#232B3B]">
+            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
+              <div className="flex items-center gap-1.5 text-xs text-[#EF4444] font-medium">
+                <Flame className="w-3.5 h-3.5" />
+                {isEn ? "Daily Breach" : "Cháy ngày"}
+              </div>
+              <div
+                id="prop-daily-losses"
+                className="mt-1.5 text-3xl font-bold font-mono tabular-nums text-[#EF4444]"
+              >
+                {result.maxConsecutiveLossesDaily}
+                <span className="text-xs font-normal text-[#94A3B8] ml-1.5">
+                  {isEn ? "losses" : "lệnh"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#64748B] mt-1 font-mono">
+                {isEn ? "Limit:" : "Hạn mức:"} -
+                {formatCurrency(result.dailyLossLimitUsd, 0)}
               </p>
             </div>
+
+            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
+              <div className="flex items-center gap-1.5 text-xs text-[#F59E0B] font-medium">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                {isEn ? "Max Breach" : "Cháy quỹ"}
+              </div>
+              <div
+                id="prop-total-losses"
+                className="mt-1.5 text-3xl font-bold font-mono tabular-nums text-[#F8FAFC]"
+              >
+                {result.maxConsecutiveLossesTotal}
+                <span className="text-xs font-normal text-[#94A3B8] ml-1.5">
+                  {isEn ? "losses" : "lệnh"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#64748B] mt-1 font-mono">
+                {isEn ? "Limit:" : "Hạn mức:"} -
+                {formatCurrency(result.maxDrawdownUsd, 0)}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#10B981]/30">
+              <div className="flex items-center gap-1.5 text-xs text-[#10B981] font-medium">
+                <Target className="w-3.5 h-3.5" />
+                {isEn ? `Pass (1:${avgRR})` : `Qua vòng (1:${avgRR})`}
+              </div>
+              <div
+                id="prop-wins-needed"
+                className="mt-1.5 text-3xl font-bold font-mono tabular-nums text-[#10B981]"
+              >
+                {result.winsNeededToPass}
+                <span className="text-xs font-normal text-[#94A3B8] ml-1.5">
+                  {isEn ? "wins" : "lệnh thắng"}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#64748B] mt-1 font-mono">
+                {isEn ? "Target:" : "Mục tiêu:"} +
+                {formatCurrency(result.profitTargetUsd, 0)}
+              </p>
+            </div>
+          </div>
+
+          <div
+            className={`mt-4 flex items-start gap-2.5 p-3.5 rounded-lg border text-xs ${
+              result.safetyLevel === "safe"
+                ? "bg-[#10B981]/10 border-[#10B981]/30 text-[#A7F3D0]"
+                : result.safetyLevel === "moderate"
+                ? "bg-[#F59E0B]/10 border-[#F59E0B]/30 text-[#FDE68A]"
+                : "bg-[#EF4444]/10 border-[#EF4444]/30 text-[#FCA5A5]"
+            }`}
+          >
+            {result.safetyLevel === "safe" ? (
+              <ShieldCheck className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+            ) : (
+              <AlertTriangle
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  result.safetyLevel === "danger"
+                    ? "text-[#EF4444]"
+                    : "text-[#F59E0B]"
+                }`}
+              />
+            )}
+            <div>
+              <div className="font-semibold">{safetyLabel}</div>
+              <p className="opacity-90 mt-0.5">{safetyNote}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* R:R Pass Breakdown */}
+        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+              <h3 className="text-sm font-semibold text-[#F8FAFC]">
+                {isEn
+                  ? "Net Wins Needed by R:R"
+                  : "Số lệnh thắng qua vòng theo R:R"}
+              </h3>
+            </div>
+            <span className="text-xs font-mono text-[#64748B]">
+              {isEn ? "Risk:" : "Rủi ro:"} {formatNumber(riskPerTradePercent, 2)}%
+            </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#232B3B] text-xs font-medium text-[#94A3B8]">
-                  <th className="pb-2.5 pr-3">Tỷ lệ R:R</th>
-                  <th className="pb-2.5 px-3 text-right">Lãi / 1 lệnh thắng</th>
-                  <th className="pb-2.5 pl-3 text-right">
-                    Số lệnh thắng ròng để qua vòng
+                <tr className="border-b border-[#232B3B] text-[11px] uppercase tracking-wider text-[#64748B]">
+                  <th className="py-2 pr-3 font-medium">R:R</th>
+                  <th className="py-2 px-3 font-medium text-right">
+                    {isEn ? "Profit / Win" : "Lãi / lệnh thắng"}
+                  </th>
+                  <th className="py-2 pl-3 font-medium text-right">
+                    {isEn ? "Wins to Pass" : "Số lệnh qua vòng"}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#232B3B]/60 text-sm font-mono tabular-nums">
-                {result.rrBreakdown.map((row) => {
-                  const isCurrent = Math.abs(row.rr - (parseFloat(avgRR) || 0)) < 0.01;
-                  return (
-                    <tr
-                      key={row.rr}
-                      className={`transition-colors ${
-                        isCurrent ? "bg-[#10B981]/8" : "hover:bg-[#171E2B]/70"
-                      }`}
-                    >
-                      <td className="py-3 pr-3">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
-                            isCurrent
-                              ? "bg-[#10B981]/20 text-[#10B981]"
-                              : "bg-[#171E2B] text-[#E2E8F0]"
-                          }`}
-                        >
-                          {row.label}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right text-[#10B981] font-semibold">
-                        +{formatCurrency(row.profitPerWinUsd)}
-                      </td>
-                      <td className="py-3 pl-3 text-right text-[#F8FAFC] font-semibold">
-                        {row.winsNeeded} lệnh
-                      </td>
-                    </tr>
-                  );
-                })}
+                {result.rrBreakdown.map((row) => (
+                  <tr
+                    key={row.rr}
+                    className={`transition-colors ${
+                      row.rr === avgRR
+                        ? "bg-[#10B981]/10"
+                        : "hover:bg-[#171E2B]/60"
+                    }`}
+                  >
+                    <td className="py-2.5 pr-3 font-semibold text-[#F8FAFC]">
+                      {row.label}
+                    </td>
+                    <td className="py-2.5 px-3 text-right text-[#10B981]">
+                      +{formatCurrency(row.profitPerWinUsd, 0)}
+                    </td>
+                    <td className="py-2.5 pl-3 text-right font-semibold text-[#F8FAFC]">
+                      {row.winsNeeded} {isEn ? "wins" : "lệnh"}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

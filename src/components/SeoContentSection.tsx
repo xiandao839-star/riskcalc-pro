@@ -1,124 +1,82 @@
-import { ChevronDown } from "lucide-react";
-import { FAQ_ITEMS } from "@/lib/seo";
+import { ChevronDown, BookOpen, HelpCircle } from "lucide-react";
+import { HOME_COPY, Locale } from "@/lib/i18n";
 
-export function SeoContentSection() {
+interface SeoContentSectionProps {
+  locale?: Locale;
+}
+
+export function SeoContentSection({ locale = "en" }: SeoContentSectionProps) {
+  const copy = HOME_COPY[locale];
+
   return (
-    <div className="mt-16 sm:mt-20 space-y-16">
-      {/* User Guide Section */}
+    <div className="mt-12 sm:mt-16 flex flex-col gap-12">
+      {/* Concise Bullet Guide */}
       <section
-        id="huong-dan"
-        aria-labelledby="heading-huong-dan"
-        className="space-y-6"
+        id="guide"
+        aria-labelledby="guide-heading"
+        className="border-t border-[#232B3B] pt-10"
       >
-        <div className="max-w-2xl">
+        <div className="flex items-center gap-2 mb-5">
+          <BookOpen className="w-4 h-4 text-[#10B981]" />
           <h2
-            id="heading-huong-dan"
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]"
+            id="guide-heading"
+            className="text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC]"
           >
-            Hướng dẫn sử dụng bộ công cụ RiskCalc Pro
+            {copy.guideHeading}
           </h2>
-          <p className="text-sm sm:text-base text-[#94A3B8] mt-2 leading-relaxed">
-            Quản lý vốn kỷ luật là yếu tố sống còn giúp trader tồn tại và tăng
-            trưởng bền vững trên thị trường Forex, Vàng (XAUUSD), Crypto Futures
-            và các vòng thử thách Prop Firm.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <article className="bg-[#131822] border border-[#232B3B] rounded-2xl p-6 space-y-3">
-            <span className="inline-block text-xs font-mono font-semibold text-[#10B981]">
-              01 / FOREX &amp; XAUUSD
-            </span>
-            <h3 className="text-lg font-semibold text-[#F8FAFC]">
-              Cách tính Lot Size chuẩn xác
-            </h3>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Chọn cặp tiền hoặc tài sản cần giao dịch (XAUUSD, EURUSD, US100,
-              BTCUSD...), nhập số dư tài khoản, tỷ lệ rủi ro mong muốn (khuyến
-              nghị 0.5% – 2%) và khoảng cách Stop Loss. Công cụ tự động xuất ra
-              số Standard Lot, Mini Lot, Micro Lot và bảng lợi nhuận theo R:R
-              1:1 đến 1:5.
-            </p>
-            <div className="pt-2 border-t border-[#232B3B] text-xs font-mono text-[#CBD5E1]">
-              Lot = (Số dư × % Rủi ro) / (SL × Giá trị 1 Pip)
-            </div>
-          </article>
-
-          <article className="bg-[#131822] border border-[#232B3B] rounded-2xl p-6 space-y-3">
-            <span className="inline-block text-xs font-mono font-semibold text-[#10B981]">
-              02 / CRYPTO FUTURES
-            </span>
-            <h3 className="text-lg font-semibold text-[#F8FAFC]">
-              Kiểm soát đòn bẩy &amp; giá thanh lý
-            </h3>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Chọn chiều LONG hoặc SHORT, nhập vốn ký quỹ (Margin), mức đòn bẩy
-              từ x1 đến x125 cùng 3 mốc giá Entry, Stop Loss và Take Profit. Hệ
-              thống tự động ước tính giá thanh lý (Isolated Margin), tổng giá
-              trị vị thế, lãi/lỗ dự kiến (USD &amp; % ROE) và cảnh báo ngay nếu
-              SL nằm sau giá thanh lý.
-            </p>
-            <div className="pt-2 border-t border-[#232B3B] text-xs font-mono text-[#CBD5E1]">
-              Vị thế = Margin × Đòn bẩy · Luôn đặt SL trước Liquidation
-            </div>
-          </article>
-
-          <article className="bg-[#131822] border border-[#232B3B] rounded-2xl p-6 space-y-3">
-            <span className="inline-block text-xs font-mono font-semibold text-[#10B981]">
-              03 / PROP FIRM PLANNER
-            </span>
-            <h3 className="text-lg font-semibold text-[#F8FAFC]">
-              Lập kế hoạch vượt qua quỹ Prop Firm
-            </h3>
-            <p className="text-sm text-[#94A3B8] leading-relaxed">
-              Chọn quy mô quỹ ($5k – $100k), mục tiêu lợi nhuận (8% / 10%), giới
-              hạn lỗ ngày (5%) và lỗ tổng (10%). Công cụ tính rõ bạn chịu được
-              tối đa bao nhiêu lệnh thua liên tiếp trước khi vi phạm quy tắc
-              quỹ, đồng thời chỉ ra chính xác số lệnh thắng cần thiết để vượt
-              vòng theo từng tỷ lệ R:R.
-            </p>
-            <div className="pt-2 border-t border-[#232B3B] text-xs font-mono text-[#CBD5E1]">
-              Khuyến nghị thi quỹ: Rủi ro 0.5% – 1%/lệnh · R:R ≥ 1:2
-            </div>
-          </article>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {copy.guideItems.map((item, idx) => (
+            <article
+              key={idx}
+              className="bg-[#131822] border border-[#232B3B] rounded-xl p-5 flex flex-col gap-2.5"
+            >
+              <h3 className="text-sm font-semibold text-[#F8FAFC]">
+                {item.title}
+              </h3>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-[#94A3B8] list-disc pl-4 leading-relaxed">
+                {item.bullets.map((bullet, bIdx) => (
+                  <li key={bIdx}>{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* FAQ Section */}
+      {/* Practical Trader FAQ */}
       <section
         id="faq"
-        aria-labelledby="heading-faq"
-        className="space-y-6"
+        aria-labelledby="faq-heading"
+        className="border-t border-[#232B3B] pt-10"
       >
-        <div className="max-w-2xl">
+        <div className="flex items-center gap-2 mb-5">
+          <HelpCircle className="w-4 h-4 text-[#10B981]" />
           <h2
-            id="heading-faq"
-            className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC]"
+            id="faq-heading"
+            className="text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC]"
           >
-            Câu hỏi thường gặp về quản lý vốn (FAQ)
+            {copy.faqHeading}
           </h2>
-          <p className="text-sm sm:text-base text-[#94A3B8] mt-2 leading-relaxed">
-            Giải đáp nhanh các thắc mắc phổ biến về công thức tính Lot Size,
-            giá thanh lý Futures và chiến lược quản trị rủi ro khi thi quỹ.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
-          {FAQ_ITEMS.map((item, idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {copy.faqs.map((item, idx) => (
             <details
-              key={item.question}
-              open={idx === 0}
-              className="group bg-[#131822] border border-[#232B3B] rounded-2xl transition-colors open:border-[#334155]"
+              key={idx}
+              open={idx < 2}
+              className="group bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5 open:border-[#334155] transition-colors"
             >
-              <summary className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 cursor-pointer list-none select-none">
-                <h3 className="text-sm sm:text-base font-semibold text-[#F8FAFC] leading-snug">
+              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none select-none">
+                <h3 className="text-sm font-semibold text-[#F8FAFC] leading-snug">
                   {item.question}
                 </h3>
-                <ChevronDown className="w-4 h-4 text-[#94A3B8] shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                <ChevronDown className="w-4 h-4 text-[#94A3B8] shrink-0 mt-0.5 transition-transform duration-200 group-open:rotate-180" />
               </summary>
-              <div className="px-5 sm:px-6 pb-5 pt-4 text-sm text-[#94A3B8] leading-relaxed border-t border-[#232B3B]/60 mt-1">
+              <p className="mt-2.5 text-xs sm:text-sm text-[#94A3B8] leading-relaxed border-t border-[#232B3B]/70 pt-2.5">
                 {item.answer}
-              </div>
+              </p>
             </details>
           ))}
         </div>

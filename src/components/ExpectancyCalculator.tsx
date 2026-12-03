@@ -13,18 +13,26 @@ import {
   formatCurrency,
   formatNumber,
 } from "@/lib/calculators";
+import type { Locale } from "@/lib/i18n";
 
 const WINRATE_PRESETS = [35, 40, 45, 50, 60];
 const RR_PRESETS = [1.5, 2, 2.5, 3];
 const TRADE_PRESETS = [20, 50, 100, 200];
 
-export function ExpectancyCalculator() {
+interface ExpectancyCalculatorProps {
+  locale?: Locale;
+}
+
+export function ExpectancyCalculator({
+  locale = "en",
+}: ExpectancyCalculatorProps = {}) {
   const [winrateStr, setWinrateStr] = useState<string>("45");
   const [rrStr, setRrStr] = useState<string>("2");
   const [tradesStr, setTradesStr] = useState<string>("100");
   const [riskStr, setRiskStr] = useState<string>("1");
   const [balanceStr, setBalanceStr] = useState<string>("10000");
 
+  const isEn = locale === "en";
   const winratePercent = parseFloat(winrateStr) || 0;
   const rrRatio = parseFloat(rrStr) || 0;
   const numTrades = parseInt(tradesStr, 10) || 0;
@@ -52,40 +60,36 @@ export function ExpectancyCalculator() {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left: Inputs */}
-      <div className="lg:col-span-5 bg-[#131822] border border-[#232B3B] rounded-xl p-5 sm:p-6 flex flex-col gap-5">
-        <div className="flex items-center justify-between border-b border-[#232B3B] pb-4">
-          <div>
-            <h2 className="text-base font-semibold text-[#F8FAFC]">
-              Thông số hệ thống giao dịch
-            </h2>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Mô phỏng lợi thế toán học &amp; rủi ro chuỗi thua
-            </p>
-          </div>
+      <div className="lg:col-span-5 bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+        <div className="flex items-center justify-between border-b border-[#232B3B] pb-3">
+          <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+            {isEn ? "System Parameters" : "Thông số chiến lược"}
+          </h2>
           <button
             type="button"
             id="exp-reset-btn"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#F8FAFC] px-2.5 py-1.5 rounded-lg border border-[#232B3B] hover:bg-[#171E2B] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-[#F8FAFC] px-2.5 py-1 rounded-lg border border-[#232B3B] hover:bg-[#171E2B] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Đặt lại
+            {isEn ? "Reset" : "Đặt lại"}
           </button>
         </div>
 
         {/* Winrate */}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <label
               htmlFor="exp-winrate"
               className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]"
             >
-              Tỷ lệ thắng (Winrate %)
+              {isEn ? "Winrate (%)" : "Tỷ lệ thắng (Winrate %)"}
             </label>
             <span className="text-xs font-mono text-[#64748B]">
-              Hòa vốn: {formatNumber(result.breakevenWinratePercent, 1)}%
+              {isEn ? "Breakeven:" : "Hòa vốn:"}{" "}
+              {formatNumber(result.breakevenWinratePercent, 1)}%
             </span>
           </div>
           <div className="relative">
@@ -122,13 +126,13 @@ export function ExpectancyCalculator() {
           </div>
         </div>
 
-        {/* R:R Ratio */}
-        <div className="flex flex-col gap-2">
+        {/* R:R */}
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="exp-rr"
             className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]"
           >
-            Tỷ lệ R:R trung bình (1 : X)
+            {isEn ? "Average R:R (1 : X)" : "Tỷ lệ R:R trung bình (1 : X)"}
           </label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] font-mono text-sm">
@@ -164,13 +168,13 @@ export function ExpectancyCalculator() {
           </div>
         </div>
 
-        {/* Number of Trades */}
-        <div className="flex flex-col gap-2">
+        {/* Trades */}
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="exp-trades"
             className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]"
           >
-            Tổng số lệnh mô phỏng
+            {isEn ? "Number of Trades" : "Số lệnh mô phỏng"}
           </label>
           <input
             id="exp-trades"
@@ -195,20 +199,20 @@ export function ExpectancyCalculator() {
                     : "bg-[#0B0E14] border-[#232B3B] text-[#94A3B8] hover:text-[#F8FAFC]"
                 }`}
               >
-                {t} lệnh
+                {t}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Risk & Sample Balance */}
+        {/* Risk & Balance */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="exp-risk"
               className="text-xs font-medium text-[#94A3B8]"
             >
-              % Rủi ro / lệnh
+              {isEn ? "Risk / Trade (%)" : "% Rủi ro / lệnh"}
             </label>
             <input
               id="exp-risk"
@@ -222,12 +226,12 @@ export function ExpectancyCalculator() {
               className="w-full bg-[#0B0E14] border border-[#232B3B] focus:border-[#10B981] focus:outline-none rounded-lg px-3 py-2 text-sm font-mono tabular-nums text-[#F8FAFC]"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="exp-balance"
               className="text-xs font-medium text-[#94A3B8]"
             >
-              Vốn ban đầu ($)
+              {isEn ? "Starting Balance ($)" : "Vốn ban đầu ($)"}
             </label>
             <input
               id="exp-balance"
@@ -245,14 +249,13 @@ export function ExpectancyCalculator() {
 
       {/* Right: Results */}
       <div className="lg:col-span-7 flex flex-col gap-5">
-        {/* Main Expectancy Card */}
-        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-5 sm:p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-5 border-b border-[#232B3B]">
+        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-4 border-b border-[#232B3B]">
             <div>
               <span className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
-                Kỳ vọng toán học (Expectancy / lệnh)
+                {isEn ? "Expectancy per Trade" : "Kỳ vọng / lệnh"}
               </span>
-              <div className="mt-1.5 flex items-baseline gap-2">
+              <div className="mt-1">
                 <span
                   id="exp-value-r"
                   className={`text-4xl font-bold font-mono tabular-nums ${
@@ -268,7 +271,7 @@ export function ExpectancyCalculator() {
                 </span>
               </div>
               <p className="text-xs text-[#94A3B8] mt-1 font-mono tabular-nums">
-                Trung bình{" "}
+                {isEn ? "Avg" : "Trung bình"}{" "}
                 <span
                   className={
                     result.expectancyPercentPerTrade >= 0
@@ -279,15 +282,17 @@ export function ExpectancyCalculator() {
                   {result.expectancyPercentPerTrade >= 0 ? "+" : ""}
                   {formatNumber(result.expectancyPercentPerTrade, 2)}%
                 </span>{" "}
-                tài khoản / lệnh
+                / {isEn ? "trade" : "lệnh"}
               </p>
             </div>
 
             <div>
               <span className="text-xs font-medium uppercase tracking-wider text-[#94A3B8]">
-                Lợi nhuận dự kiến sau {numTrades} lệnh
+                {isEn
+                  ? `Projected Profit (${numTrades} trades)`
+                  : `Lợi nhuận dự kiến (${numTrades} lệnh)`}
               </span>
-              <div className="mt-1.5 flex items-baseline gap-2">
+              <div className="mt-1">
                 <span
                   id="exp-total-profit"
                   className={`text-4xl font-bold font-mono tabular-nums ${
@@ -304,14 +309,14 @@ export function ExpectancyCalculator() {
                 {result.totalExpectedR >= 0 ? "+" : ""}
                 {formatNumber(result.totalExpectedR, 1)}R (
                 {result.expectedProfitPercent >= 0 ? "+" : ""}
-                {formatNumber(result.expectedProfitPercent, 1)}%) • Số dư mới:{" "}
+                {formatNumber(result.expectedProfitPercent, 1)}%) ·{" "}
                 {formatCurrency(result.projectedBalanceUsd, 0)}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-5">
-            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
+          <div className="grid grid-cols-3 gap-3.5 pt-4">
+            <div className="p-3 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
               <span className="text-xs text-[#94A3B8]">Profit Factor</span>
               <div
                 className={`mt-1 text-xl font-bold font-mono tabular-nums ${
@@ -326,8 +331,8 @@ export function ExpectancyCalculator() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
-              <span className="text-xs text-[#94A3B8]">Risk of Ruin (20% DD)</span>
+            <div className="p-3 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
+              <span className="text-xs text-[#94A3B8]">Risk of Ruin (20%)</span>
               <div
                 className={`mt-1 text-xl font-bold font-mono tabular-nums ${
                   result.riskOfRuinPercent <= 5
@@ -341,8 +346,10 @@ export function ExpectancyCalculator() {
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
-              <span className="text-xs text-[#94A3B8]">Thắng / Thua dự kiến</span>
+            <div className="p-3 rounded-lg bg-[#0B0E14] border border-[#232B3B]">
+              <span className="text-xs text-[#94A3B8]">
+                {isEn ? "Wins / Losses" : "Thắng / Thua"}
+              </span>
               <div className="mt-1 text-xl font-bold font-mono tabular-nums text-[#F8FAFC]">
                 <span className="text-[#10B981]">{result.expectedWins}</span>
                 <span className="text-[#64748B] mx-1">/</span>
@@ -351,9 +358,8 @@ export function ExpectancyCalculator() {
             </div>
           </div>
 
-          {/* Verdict Banner */}
           <div
-            className={`mt-5 flex items-start gap-3 p-3.5 rounded-lg border text-xs ${
+            className={`mt-4 flex items-start gap-2.5 p-3 rounded-lg border text-xs ${
               result.verdict === "positive"
                 ? "bg-[#10B981]/10 border-[#10B981]/30 text-[#A7F3D0]"
                 : "bg-[#EF4444]/10 border-[#EF4444]/30 text-[#FCA5A5]"
@@ -366,28 +372,25 @@ export function ExpectancyCalculator() {
             )}
             <span>
               {result.verdict === "positive"
-                ? `Hệ thống có lợi thế dương (+${formatNumber(
-                    result.expectancyR,
-                    2
-                  )}R/lệnh). Chỉ cần giữ đều khối lượng rủi ro ${riskPerTradePercent}%/lệnh để vượt qua các chuỗi thua tự nhiên.`
-                : `Hệ thống có kỳ vọng âm hoặc hòa vốn (${formatNumber(
-                    result.expectancyR,
-                    2
-                  )}R/lệnh). Bạn cần nâng Winrate trên ${formatNumber(
-                    result.breakevenWinratePercent,
-                    1
-                  )}% hoặc cải thiện tỷ lệ R:R.`}
+                ? isEn
+                  ? `Positive edge (+${formatNumber(result.expectancyR, 2)}R/trade). Keep fixed ${riskPerTradePercent}% sizing to survive variance.`
+                  : `Hệ thống có lợi thế dương (+${formatNumber(result.expectancyR, 2)}R/lệnh). Giữ đều rủi ro ${riskPerTradePercent}%/lệnh để vượt chuỗi thua.`
+                : isEn
+                ? `Negative or flat edge (${formatNumber(result.expectancyR, 2)}R/trade). Raise winrate above ${formatNumber(result.breakevenWinratePercent, 1)}% or improve R:R.`
+                : `Kỳ vọng âm hoặc hòa vốn (${formatNumber(result.expectancyR, 2)}R/lệnh). Cần nâng Winrate trên ${formatNumber(result.breakevenWinratePercent, 1)}% hoặc tăng R:R.`}
             </span>
           </div>
         </div>
 
-        {/* Losing Streak Probability Table */}
-        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
+        {/* Losing Streak Probability */}
+        <div className="bg-[#131822] border border-[#232B3B] rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#EF4444]" />
               <h3 className="text-sm font-semibold text-[#F8FAFC]">
-                Xác suất gặp chuỗi thua liên tiếp trong {numTrades} lệnh
+                {isEn
+                  ? `Consecutive Loss Odds (${numTrades} trades)`
+                  : `Xác suất chuỗi thua liên tiếp (${numTrades} lệnh)`}
               </h3>
             </div>
             <TrendingUp className="w-4 h-4 text-[#64748B]" />
@@ -397,10 +400,12 @@ export function ExpectancyCalculator() {
             {result.losingStreaks.map((item) => (
               <div
                 key={item.streakLength}
-                className="p-3.5 rounded-lg bg-[#0B0E14] border border-[#232B3B] flex flex-col gap-1"
+                className="p-3 rounded-lg bg-[#0B0E14] border border-[#232B3B] flex flex-col gap-0.5"
               >
                 <span className="text-xs text-[#94A3B8]">
-                  Thua {item.streakLength} lệnh liên tiếp
+                  {isEn
+                    ? `${item.streakLength} straight losses`
+                    : `Thua ${item.streakLength} lệnh liền`}
                 </span>
                 <span
                   className={`text-xl font-bold font-mono tabular-nums ${
@@ -414,7 +419,7 @@ export function ExpectancyCalculator() {
                   {formatNumber(item.probabilityPercent, 1)}%
                 </span>
                 <span className="text-[11px] font-mono text-[#64748B]">
-                  Drawdown: -{formatNumber(item.streakLength * riskPerTradePercent, 1)}%
+                  DD: -{formatNumber(item.streakLength * riskPerTradePercent, 1)}%
                 </span>
               </div>
             ))}
