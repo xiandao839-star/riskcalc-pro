@@ -3,7 +3,7 @@ import { HOME_COPY, Locale, ROUTE_PAIRS, RoutePair, getRoutePair } from "./i18n"
 
 export const SITE_CONFIG = {
   name: "RiskCalc Pro",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://riskcalc-pro.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://riskcalc.site",
   enTitle: "Position Size & Risk Calculator | RiskCalc Pro",
   enDescription:
     "Calculate exact XAUUSD & Forex lot size, crypto futures liquidation price (x1-x125), and prop firm drawdown limits in seconds.",
